@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SAMUCA.CARNES — HUD SYSTEM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --c:   #00E5FF;
+  --o:   #FF6D00;
+  --g:   #00FF88;
+  --bg:  #03040A;
+  --b:   rgba(0,229,255,0.22);
+  --muted: rgba(255,255,255,0.42);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); font-family:'Rajdhani',sans-serif; color:#fff; }
+
+/* ── CANVAS & GRID ── */
+#canvas-bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+.grid-bg {
+  position:fixed; inset:0; z-index:1; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.035) 1px, transparent 1px);
+  background-size:64px 64px;
+}
+
+/* ── HUD SHELL ── */
+.hud {
+  position:relative; z-index:2;
+  width:100vw; height:100vh;
+  display:grid;
+  grid-template-rows:54px 1fr 46px;
+  grid-template-columns:38% 62%;
+}
+
+/* ────────────────────────── TOP BAR ── */
+.topbar {
+  grid-column:1/-1;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 26px;
+  background:rgba(0,4,10,0.92);
+  border-bottom:1px solid var(--b);
+  backdrop-filter:blur(14px);
+  gap:16px;
+}
+.topbar-l { display:flex; align-items:center; gap:16px; }
+.live { display:flex; align-items:center; gap:7px; font-family:'Share Tech Mono'; font-size:0.6rem; color:var(--g); letter-spacing:.12em; }
+.live::before { content:''; width:7px; height:7px; border-radius:50%; background:var(--g); box-shadow:0 0 8px var(--g); animation:blink 1.3s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.25;} }
+.brand { font-family:'Orbitron'; font-size:1.02rem; font-weight:900; letter-spacing:.3em; text-transform:uppercase; }
+.brand em { color:var(--c); font-style:normal; }
+
+.topbar-c { display:flex; align-items:center; gap:8px; }
+.tag { font-family:'Share Tech Mono'; font-size:.58rem; color:var(--c); padding:3px 10px; border:1px solid var(--b); border-radius:2px; background:rgba(0,229,255,.06); letter-spacing:.1em; white-space:nowrap; }
+
+.topbar-r { display:flex; align-items:center; gap:22px; }
+.hud-date { font-family:'Share Tech Mono'; font-size:.6rem; color:var(--muted); letter-spacing:.06em; text-align:right; line-height:1.5; }
+.hud-clock { font-family:'Orbitron'; font-size:1.45rem; font-weight:900; color:var(--c); letter-spacing:.15em; text-shadow:0 0 22px rgba(0,229,255,.65); }
+
+/* ────────────────────────── LEFT PANEL ── */
+.panel-img {
+  grid-row:2; position:relative; overflow:hidden;
+  border-right:1px solid var(--b); background:#000;
+}
+.panel-img img {
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; transition:opacity .9s ease;
+}
+.panel-img img.saindo { opacity:0; }
+.panel-img img.kb1 { animation:kb1 9.5s ease-in-out forwards; }
+.panel-img img.kb2 { animation:kb2 9.5s ease-in-out forwards; }
+.panel-img img.kb3 { animation:kb3 9.5s ease-in-out forwards; }
+.panel-img img.kb4 { animation:kb4 9.5s ease-in-out forwards; }
+@keyframes kb1{from{transform:scale(1)    translate(0%,0%);}to{transform:scale(1.12) translate(-2%,-2%);}}
+@keyframes kb2{from{transform:scale(1.08) translate(-2%,0%);}to{transform:scale(1)    translate(2%,-1%);}}
+@keyframes kb3{from{transform:scale(1)    translate(2%,1%);}to{transform:scale(1.1)  translate(-1%,-2%);}}
+@keyframes kb4{from{transform:scale(1.07) translate(0%,-2%);}to{transform:scale(1)   translate(0%,2%);}}
+
+.img-grad {
+  position:absolute; inset:0; pointer-events:none; z-index:2;
+  background:
+    linear-gradient(to top, rgba(3,4,10,.95) 0%, rgba(3,4,10,.4) 35%, transparent 60%),
+    linear-gradient(to right, rgba(3,4,10,.5) 0%, transparent 25%);
+}
+.scan { position:absolute; left:0; right:0; height:2px; z-index:3; pointer-events:none;
+  background:linear-gradient(90deg, transparent 0%, var(--c) 50%, transparent 100%);
+  box-shadow:0 0 16px var(--c), 0 0 6px var(--c);
+  animation:scan 5s linear infinite;
+}
+@keyframes scan { 0%{top:-2px;opacity:0;} 4%{opacity:1;} 96%{opacity:1;} 100%{top:100%;opacity:0;} }
+
+/* HUD corner brackets */
+.br { position:absolute; width:22px; height:22px; z-index:4; }
+.br-tl { top:14px; left:14px; border-top:2px solid var(--c); border-left:2px solid var(--c); }
+.br-tr { top:14px; right:14px; border-top:2px solid var(--c); border-right:2px solid var(--c); }
+.br-bl { bottom:14px; left:14px; border-bottom:2px solid var(--c); border-left:2px solid var(--c); }
+.br-br { bottom:14px; right:14px; border-bottom:2px solid var(--c); border-right:2px solid var(--c); }
+
+.img-name {
+  position:absolute; bottom:22px; left:50%; transform:translateX(-50%);
+  z-index:5; white-space:nowrap;
+  font-family:'Orbitron'; font-size:clamp(1.3rem,2.6vw,2.1rem); font-weight:900;
+  letter-spacing:.2em; text-transform:uppercase; color:#fff;
+  text-shadow:0 0 32px rgba(0,229,255,.8), 0 2px 10px rgba(0,0,0,.9);
+}
+
+/* ────────────────────────── RIGHT PANEL ── */
+.panel-data {
+  grid-row:2;
+  display:flex; flex-direction:column;
+  padding:1.3rem 1.7rem 1rem;
+  overflow:hidden;
+  background:rgba(3,4,10,.55);
+  backdrop-filter:blur(6px);
+}
+.data-eyebrow { font-family:'Share Tech Mono'; font-size:.58rem; color:var(--c); letter-spacing:.2em; text-transform:uppercase; margin-bottom:.35rem; display:flex; align-items:center; gap:8px; }
+.data-eyebrow::before { content:'//'; color:var(--o); margin-right:2px; }
+
+.data-title {
+  font-family:'Orbitron'; font-weight:900;
+  font-size:clamp(1.7rem,3.2vw,3rem);
+  line-height:1; text-transform:uppercase; letter-spacing:.04em;
+  margin-bottom:.2rem;
+}
+.data-title.glitch { animation:glitch .45s steps(2) 3; }
+@keyframes glitch {
+  0%   { text-shadow: 3px 0 var(--c),-3px 0 var(--o); transform:translateX(0); }
+  25%  { text-shadow:-3px 0 var(--c), 3px 0 var(--o); transform:translateX(2px); }
+  50%  { text-shadow: 3px 0 var(--o),-3px 0 var(--c); transform:translateX(-2px); }
+  75%  { text-shadow:-3px 0 var(--o), 3px 0 var(--c); transform:translateX(1px); }
+  100% { text-shadow:none; transform:translateX(0); }
+}
+
+.divider { display:flex; align-items:center; gap:10px; margin:.65rem 0; flex-shrink:0; }
+.divider .ln { flex:1; height:1px; background:linear-gradient(90deg,var(--c),transparent); }
+.divider .dt { font-family:'Share Tech Mono'; font-size:.53rem; color:var(--c); letter-spacing:.2em; white-space:nowrap; text-transform:uppercase; }
+
+.cortes { display:flex; flex-direction:column; gap:.32rem; flex-shrink:0; margin-bottom:.65rem; }
+.corte {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:.48rem .9rem;
+  background:rgba(0,229,255,.04);
+  border:1px solid rgba(0,229,255,.12);
+  border-left:3px solid var(--c);
+  border-radius:0 6px 6px 0;
+  opacity:0; animation:slide-in .3s ease forwards;
+}
+@keyframes slide-in { from{opacity:0;transform:translateX(-8px);} to{opacity:1;transform:translateX(0);} }
+.corte-n { font-family:'Rajdhani'; font-size:.92rem; font-weight:600; }
+.corte-p { font-family:'Orbitron'; font-size:.98rem; font-weight:700; color:var(--o); text-shadow:0 0 12px rgba(255,109,0,.5); }
+
+.scroll-label { font-family:'Share Tech Mono'; font-size:.53rem; color:rgba(255,255,255,.35); letter-spacing:.18em; text-transform:uppercase; margin-bottom:.35rem; flex-shrink:0; display:flex; align-items:center; gap:7px; }
+.scroll-label::before { content:'›'; color:var(--c); font-size:.9rem; line-height:1; }
+
+.scroll-wrap {
+  flex:1; overflow:hidden;
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 90%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 90%,transparent 100%);
+}
+.scroll-track {
+  display:flex; flex-direction:column; gap:.2rem;
+  animation:scroll-up 26s linear infinite;
+}
+.scroll-track:hover { animation-play-state:paused; }
+@keyframes scroll-up { 0%{transform:translateY(0);} 100%{transform:translateY(-50%);} }
+
+.scroll-row {
+  display:flex; align-items:center; gap:10px;
+  padding:.5rem .9rem;
+  background:rgba(255,255,255,.025);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:4px; flex-shrink:0;
+}
+.sr-cat { font-family:'Share Tech Mono'; font-size:.78rem; color:var(--c); min-width:110px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr-n   { font-family:'Rajdhani'; font-size:1.25rem; font-weight:700; color:rgba(255,255,255,.88); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr-p   { font-family:'Orbitron'; font-size:1rem; font-weight:700; color:var(--o); white-space:nowrap; text-shadow:0 0 10px rgba(255,109,0,.4); }
+
+/* ────────────────────────── BOTTOM BAR ── */
+.botbar {
+  grid-column:1/-1;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 26px;
+  background:rgba(0,4,10,.92);
+  border-top:1px solid var(--b);
+  backdrop-filter:blur(14px);
+  gap:18px;
+}
+.bot-brand { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.bot-brand img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
+.bot-brand span { font-family:'Orbitron'; font-size:.68rem; font-weight:700; color:var(--c); letter-spacing:.22em; }
+.bot-brand small { display:block; font-family:'Share Tech Mono'; font-size:.52rem; color:var(--muted); letter-spacing:.08em; }
+.bot-prog { flex:1; display:flex; align-items:center; gap:10px; max-width:380px; }
+.prog-lbl { font-family:'Share Tech Mono'; font-size:.52rem; color:rgba(255,255,255,.28); letter-spacing:.1em; white-space:nowrap; }
+.prog-bar { flex:1; height:3px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden; }
+.prog-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--c),var(--o)); border-radius:2px; transition:width .15s linear; }
+.bot-sys { font-family:'Share Tech Mono'; font-size:.52rem; color:rgba(255,255,255,.22); letter-spacing:.07em; text-align:right; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div class="grid-bg"></div>
+
+<div class="hud">
+
+  <header class="topbar">
+    <div class="topbar-l">
+      <div class="live">LIVE</div>
+      <div class="brand">SAMUCA<em>.</em>CARNES</div>
+    </div>
+    <div class="topbar-c">
+      <div class="tag">SISTEMA DE OFERTAS v2.0</div>
+      <div class="tag" id="cat-tag">CAT 01/06</div>
+    </div>
+    <div class="topbar-r">
+      <div class="hud-date" id="hud-date">SEG 24.ABR.2026</div>
+      <div class="hud-clock" id="hud-clock">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="panel-img">
+    <img id="prod-img" class="kb1" src="images/picanha.jpeg" alt="Produto"/>
+    <div class="img-grad"></div>
+    <div class="scan"></div>
+    <div class="br br-tl"></div><div class="br br-tr"></div>
+    <div class="br br-bl"></div><div class="br br-br"></div>
+    <div class="img-name" id="img-name">PICANHA &amp; ESPECIAIS</div>
+  </div>
+
+  <div class="panel-data">
+    <div class="data-eyebrow" id="data-eyebrow">CATEGORIA 01/06 // DESTAQUE DO DIA</div>
+    <div class="data-title" id="data-title">PICANHA &amp; ESPECIAIS</div>
+    <div class="divider"><div class="ln"></div><div class="dt">CORTES DISPONÍVEIS</div><div class="ln"></div></div>
+    <div class="cortes" id="cortes"></div>
+    <div class="scroll-label">TODOS OS OUTROS CORTES EM ROTAÇÃO</div>
+    <div class="scroll-wrap">
+      <div class="scroll-track" id="scroll-track"></div>
+    </div>
+  </div>
+
+  <footer class="botbar">
+    <div class="bot-brand">
+      <img src="logo.jpeg" alt="Samuca Carnes" onerror="this.style.display='none'"/>
+      <div>
+        <span>SAMUCA CARNES</span>
+        <small>A melhor carne da região</small>
+      </div>
+    </div>
+    <div class="bot-prog">
+      <div class="prog-lbl">PRÓXIMA CATEGORIA</div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="bot-sys" id="bot-sys">SYS.SAMUCA // PAINEL ATIVO</div>
+  </footer>
+
+</div>
+
+<script>
+/* ── PARTICLE CANVAS ── */
+(function(){
+  var c=document.getElementById('canvas-bg'),ctx=c.getContext('2d'),pts=[],N=55;
+  function resize(){c.width=innerWidth;c.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(var i=0;i<N;i++)pts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28});
+  function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>c.width)p.vx*=-1;if(p.y<0||p.y>c.height)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,Math.PI*2);ctx.fillStyle='rgba(0,229,255,.55)';ctx.fill();
+      for(var j=i+1;j<pts.length;j++){
+        var dx=p.x-pts[j].x,dy=p.y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle='rgba(0,229,255,'+(0.11*(1-d/115))+')';ctx.lineWidth=.7;ctx.stroke();}
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── PRODUCTS ── */
+var P=[
+  {nome:"Picanha & Especiais",img:"images/picanha.jpeg",
+   c:[{n:"Picanha Bovina",p:"Consulte"},{n:"Costa Gaúcha",p:"Consulte"},{n:"Bisteca Paulista",p:"Consulte"},{n:"Rabada",p:"Consulte"}]},
+  {nome:"Frango",img:"images/frango-resfriado.jpeg",
+   c:[{n:"Frango Resfriado Inteiro",p:"Consulte"},{n:"Coxa e Sobrecoxa",p:"Consulte"},{n:"Asa de Frango",p:"Consulte"}]},
+  {nome:"Carnes de Primeira",img:"images/file-mignon.jpeg",
+   c:[{n:"Filé Mignon",p:"Consulte"},{n:"Alcatra",p:"Consulte"},{n:"Patinho",p:"Consulte"},{n:"Capa do Contrafilé",p:"Consulte"},{n:"Peixinho Bovino",p:"Consulte"},{n:"Lombão Bovino",p:"Consulte"}]},
+  {nome:"Carnes de Segunda",img:"images/coxao-mole.jpeg",
+   c:[{n:"Coxão Mole",p:"Consulte"},{n:"Coxão Duro",p:"Consulte"},{n:"Acém Bovino",p:"Consulte"},{n:"Músculo",p:"Consulte"},{n:"Paleta Bovina",p:"Consulte"},{n:"Peito Bovino",p:"Consulte"}]},
+  {nome:"Costela & Churrasco",img:"images/costela-p.a.jpeg",
+   c:[{n:"Costela P.A.",p:"Consulte"},{n:"Costela Ripa",p:"Consulte"},{n:"Fraldinha",p:"Consulte"},{n:"Chambari",p:"Consulte"}]},
+  {nome:"Carnes Suínas",img:"images/lombo-suino.jpeg",
+   c:[{n:"Lombo Suíno",p:"Consulte"},{n:"Costelinha Suína",p:"Consulte"},{n:"Pernil com Osso",p:"Consulte"},{n:"Pernil Sem Osso",p:"Consulte"},{n:"Panceta Suína",p:"Consulte"},{n:"Barriga Suína",p:"Consulte"},{n:"Toucinho Suíno",p:"Consulte"}]}
+];
+
+var idx=0, INTERVAL=3000, progStart=Date.now();
+
+function buildScroll(i){
+  var track=document.getElementById('scroll-track');track.innerHTML='';
+  var items=[];
+  P.forEach(function(op,j){if(j===i)return;op.c.forEach(function(c){items.push({cat:op.nome,n:c.n,p:c.p});});});
+  items.concat(items).forEach(function(it){
+    var el=document.createElement('div');el.className='scroll-row';
+    el.innerHTML='<span class="sr-cat">'+it.cat+'</span><span class="sr-n">'+it.n+'</span><span class="sr-p">'+it.p+'</span>';
+    track.appendChild(el);
+  });
+  track.style.animationDuration=Math.max(18,items.length*2.1)+'s';
+}
+
+function render(i){
+  var p=P[i];
+  var img=document.getElementById('prod-img');
+  img.classList.remove('kb1','kb2','kb3','kb4');img.classList.add('saindo');
+  setTimeout(function(){
+    img.src=p.img;void img.offsetWidth;img.classList.remove('saindo');
+    img.classList.add(['kb1','kb2','kb3','kb4'][i%4]);
+  },900);
+  document.getElementById('img-name').textContent=p.nome.toUpperCase();
+  var t=document.getElementById('data-title');
+  t.textContent=p.nome.toUpperCase();t.classList.remove('glitch');void t.offsetWidth;t.classList.add('glitch');
+  var n=i+1,tot=P.length;
+  document.getElementById('data-eyebrow').textContent='CATEGORIA 0'+n+'/0'+tot+' // DESTAQUE DO DIA';
+  document.getElementById('cat-tag').textContent='CAT 0'+n+'/0'+tot;
+  var cl=document.getElementById('cortes');cl.innerHTML='';
+  p.c.forEach(function(c,ci){
+    var el=document.createElement('div');el.className='corte';
+    el.style.animationDelay=(ci*.07)+'s';
+    el.innerHTML='<span class="corte-n">'+c.n+'</span><span class="corte-p">'+c.p+'</span>';
+    cl.appendChild(el);
+  });
+  buildScroll(i);
+  progStart=Date.now();
+}
+
+function tick(){
+  var now=new Date();
+  document.getElementById('hud-clock').textContent=
+    String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  var dias=['DOM','SEG','TER','QUA','QUI','SEX','SAB'],meses=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  document.getElementById('hud-date').textContent=
+    dias[now.getDay()]+' '+String(now.getDate()).padStart(2,'0')+'.'+meses[now.getMonth()]+'.'+now.getFullYear();
+  document.getElementById('prog-fill').style.width=Math.min(((Date.now()-progStart)/INTERVAL)*100,100)+'%';
+}
+
+render(0);tick();
+setInterval(tick,200);
+setInterval(function(){idx=(idx+1)%P.length;render(idx);},INTERVAL);
+</script>
+</body>
+</html>
