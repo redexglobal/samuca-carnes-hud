@@ -8,11 +8,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
 
 :root {
-  --c:   #00E5FF;
+  --c:   #D32F2F;
   --o:   #FF6D00;
-  --g:   #00FF88;
+  --g:   #FF5252;
   --bg:  #03040A;
-  --b:   rgba(0,229,255,0.22);
+  --b:   rgba(211,47,47,0.28);
   --muted: rgba(255,255,255,0.42);
 }
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -23,8 +23,8 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
 .grid-bg {
   position:fixed; inset:0; z-index:1; pointer-events:none;
   background-image:
-    linear-gradient(rgba(0,229,255,0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,0.035) 1px, transparent 1px);
+    linear-gradient(rgba(211,47,47,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(211,47,47,0.04) 1px, transparent 1px);
   background-size:64px 64px;
 }
 
@@ -55,11 +55,11 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
 .brand em { color:var(--c); font-style:normal; }
 
 .topbar-c { display:flex; align-items:center; gap:8px; }
-.tag { font-family:'Share Tech Mono'; font-size:.58rem; color:var(--c); padding:3px 10px; border:1px solid var(--b); border-radius:2px; background:rgba(0,229,255,.06); letter-spacing:.1em; white-space:nowrap; }
+.tag { font-family:'Share Tech Mono'; font-size:.58rem; color:var(--c); padding:3px 10px; border:1px solid var(--b); border-radius:2px; background:rgba(211,47,47,.06); letter-spacing:.1em; white-space:nowrap; }
 
 .topbar-r { display:flex; align-items:center; gap:22px; }
 .hud-date { font-family:'Share Tech Mono'; font-size:.6rem; color:var(--muted); letter-spacing:.06em; text-align:right; line-height:1.5; }
-.hud-clock { font-family:'Orbitron'; font-size:1.45rem; font-weight:900; color:var(--c); letter-spacing:.15em; text-shadow:0 0 22px rgba(0,229,255,.65); }
+.hud-clock { font-family:'Orbitron'; font-size:1.45rem; font-weight:900; color:var(--c); letter-spacing:.15em; text-shadow:0 0 22px rgba(211,47,47,.65); }
 
 /* ────────────────────────── LEFT PANEL ── */
 .panel-img {
@@ -86,12 +86,6 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
     linear-gradient(to top, rgba(3,4,10,.95) 0%, rgba(3,4,10,.4) 35%, transparent 60%),
     linear-gradient(to right, rgba(3,4,10,.5) 0%, transparent 25%);
 }
-.scan { position:absolute; left:0; right:0; height:2px; z-index:3; pointer-events:none;
-  background:linear-gradient(90deg, transparent 0%, var(--c) 50%, transparent 100%);
-  box-shadow:0 0 16px var(--c), 0 0 6px var(--c);
-  animation:scan 5s linear infinite;
-}
-@keyframes scan { 0%{top:-2px;opacity:0;} 4%{opacity:1;} 96%{opacity:1;} 100%{top:100%;opacity:0;} }
 
 /* HUD corner brackets */
 .br { position:absolute; width:22px; height:22px; z-index:4; }
@@ -105,7 +99,7 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
   z-index:5; white-space:nowrap;
   font-family:'Orbitron'; font-size:clamp(1.3rem,2.6vw,2.1rem); font-weight:900;
   letter-spacing:.2em; text-transform:uppercase; color:#fff;
-  text-shadow:0 0 32px rgba(0,229,255,.8), 0 2px 10px rgba(0,0,0,.9);
+  text-shadow:0 0 32px rgba(211,47,47,.8), 0 2px 10px rgba(0,0,0,.9);
 }
 
 /* ────────────────────────── RIGHT PANEL ── */
@@ -122,7 +116,7 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
 
 .data-title {
   font-family:'Orbitron'; font-weight:900;
-  font-size:clamp(1.7rem,3.2vw,3rem);
+  font-size:clamp(1.9rem,3.6vw,3.4rem);
   line-height:1; text-transform:uppercase; letter-spacing:.04em;
   margin-bottom:.2rem;
 }
@@ -137,23 +131,23 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
 
 .divider { display:flex; align-items:center; gap:10px; margin:.65rem 0; flex-shrink:0; }
 .divider .ln { flex:1; height:1px; background:linear-gradient(90deg,var(--c),transparent); }
-.divider .dt { font-family:'Share Tech Mono'; font-size:.53rem; color:var(--c); letter-spacing:.2em; white-space:nowrap; text-transform:uppercase; }
+.divider .dt { font-family:'Share Tech Mono'; font-size:.55rem; color:var(--c); letter-spacing:.2em; white-space:nowrap; text-transform:uppercase; }
 
 .cortes { display:flex; flex-direction:column; gap:.32rem; flex-shrink:0; margin-bottom:.65rem; }
 .corte {
   display:flex; align-items:center; justify-content:space-between;
   padding:.48rem .9rem;
-  background:rgba(0,229,255,.04);
-  border:1px solid rgba(0,229,255,.12);
+  background:rgba(211,47,47,.05);
+  border:1px solid rgba(211,47,47,.15);
   border-left:3px solid var(--c);
   border-radius:0 6px 6px 0;
   opacity:0; animation:slide-in .3s ease forwards;
 }
 @keyframes slide-in { from{opacity:0;transform:translateX(-8px);} to{opacity:1;transform:translateX(0);} }
-.corte-n { font-family:'Rajdhani'; font-size:.92rem; font-weight:600; }
-.corte-p { font-family:'Orbitron'; font-size:.98rem; font-weight:700; color:var(--o); text-shadow:0 0 12px rgba(255,109,0,.5); }
+.corte-n { font-family:'Rajdhani'; font-size:1.15rem; font-weight:600; }
+.corte-p { font-family:'Orbitron'; font-size:1.1rem; font-weight:700; color:var(--o); text-shadow:0 0 12px rgba(255,109,0,.5); }
 
-.scroll-label { font-family:'Share Tech Mono'; font-size:.53rem; color:rgba(255,255,255,.35); letter-spacing:.18em; text-transform:uppercase; margin-bottom:.35rem; flex-shrink:0; display:flex; align-items:center; gap:7px; }
+.scroll-label { font-family:'Share Tech Mono'; font-size:.55rem; color:rgba(255,255,255,.35); letter-spacing:.18em; text-transform:uppercase; margin-bottom:.35rem; flex-shrink:0; display:flex; align-items:center; gap:7px; }
 .scroll-label::before { content:'›'; color:var(--c); font-size:.9rem; line-height:1; }
 
 .scroll-wrap {
@@ -175,9 +169,9 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
   border:1px solid rgba(255,255,255,.06);
   border-radius:4px; flex-shrink:0;
 }
-.sr-cat { font-family:'Share Tech Mono'; font-size:.78rem; color:var(--c); min-width:110px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.sr-n   { font-family:'Rajdhani'; font-size:1.25rem; font-weight:700; color:rgba(255,255,255,.88); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.sr-p   { font-family:'Orbitron'; font-size:1rem; font-weight:700; color:var(--o); white-space:nowrap; text-shadow:0 0 10px rgba(255,109,0,.4); }
+.sr-cat { font-family:'Share Tech Mono'; font-size:.9rem; color:var(--c); min-width:120px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr-n   { font-family:'Rajdhani'; font-size:1.5rem; font-weight:700; color:rgba(255,255,255,.88); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr-p   { font-family:'Orbitron'; font-size:1.15rem; font-weight:700; color:var(--o); white-space:nowrap; text-shadow:0 0 10px rgba(255,109,0,.4); }
 
 /* ────────────────────────── BOTTOM BAR ── */
 .botbar {
@@ -225,7 +219,6 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
   <div class="panel-img">
     <img id="prod-img" class="kb1" src="images/picanha.jpeg" alt="Produto"/>
     <div class="img-grad"></div>
-    <div class="scan"></div>
     <div class="br br-tl"></div><div class="br br-tr"></div>
     <div class="br br-bl"></div><div class="br br-br"></div>
     <div class="img-name" id="img-name">PICANHA &amp; ESPECIAIS</div>
@@ -271,11 +264,11 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
     for(var i=0;i<pts.length;i++){
       var p=pts[i];p.x+=p.vx;p.y+=p.vy;
       if(p.x<0||p.x>c.width)p.vx*=-1;if(p.y<0||p.y>c.height)p.vy*=-1;
-      ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,Math.PI*2);ctx.fillStyle='rgba(0,229,255,.55)';ctx.fill();
+      ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,Math.PI*2);ctx.fillStyle='rgba(211,47,47,.55)';ctx.fill();
       for(var j=i+1;j<pts.length;j++){
         var dx=p.x-pts[j].x,dy=p.y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
         if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(pts[j].x,pts[j].y);
-          ctx.strokeStyle='rgba(0,229,255,'+(0.11*(1-d/115))+')';ctx.lineWidth=.7;ctx.stroke();}
+          ctx.strokeStyle='rgba(211,47,47,'+(0.11*(1-d/115))+')';ctx.lineWidth=.7;ctx.stroke();}
       }
     }
     requestAnimationFrame(frame);
@@ -286,17 +279,17 @@ html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); fon
 /* ── PRODUCTS ── */
 var P=[
   {nome:"Picanha & Especiais",img:"images/picanha.jpeg",
-   c:[{n:"Picanha Bovina",p:"Consulte"},{n:"Costa Gaúcha",p:"Consulte"},{n:"Bisteca Paulista",p:"Consulte"},{n:"Rabada",p:"Consulte"}]},
+   c:[{n:"Picanha Bovina",p:"R$ 89,90/kg"},{n:"Costa Gaúcha",p:"R$ 64,90/kg"},{n:"Bisteca Paulista",p:"R$ 34,90/kg"},{n:"Rabada",p:"R$ 28,90/kg"}]},
   {nome:"Frango",img:"images/frango-resfriado.jpeg",
-   c:[{n:"Frango Resfriado Inteiro",p:"Consulte"},{n:"Coxa e Sobrecoxa",p:"Consulte"},{n:"Asa de Frango",p:"Consulte"}]},
+   c:[{n:"Frango Resfriado Inteiro",p:"R$ 14,90/kg"},{n:"Coxa e Sobrecoxa",p:"R$ 12,90/kg"},{n:"Asa de Frango",p:"R$ 9,90/kg"}]},
   {nome:"Carnes de Primeira",img:"images/file-mignon.jpeg",
-   c:[{n:"Filé Mignon",p:"Consulte"},{n:"Alcatra",p:"Consulte"},{n:"Patinho",p:"Consulte"},{n:"Capa do Contrafilé",p:"Consulte"},{n:"Peixinho Bovino",p:"Consulte"},{n:"Lombão Bovino",p:"Consulte"}]},
+   c:[{n:"Filé Mignon",p:"R$ 79,90/kg"},{n:"Alcatra",p:"R$ 54,90/kg"},{n:"Patinho",p:"R$ 34,90/kg"},{n:"Capa do Contrafilé",p:"R$ 44,90/kg"},{n:"Peixinho Bovino",p:"R$ 39,90/kg"},{n:"Lombão Bovino",p:"R$ 32,90/kg"}]},
   {nome:"Carnes de Segunda",img:"images/coxao-mole.jpeg",
-   c:[{n:"Coxão Mole",p:"Consulte"},{n:"Coxão Duro",p:"Consulte"},{n:"Acém Bovino",p:"Consulte"},{n:"Músculo",p:"Consulte"},{n:"Paleta Bovina",p:"Consulte"},{n:"Peito Bovino",p:"Consulte"}]},
+   c:[{n:"Coxão Mole",p:"R$ 32,90/kg"},{n:"Coxão Duro",p:"R$ 29,90/kg"},{n:"Acém Bovino",p:"R$ 26,90/kg"},{n:"Músculo",p:"R$ 24,90/kg"},{n:"Paleta Bovina",p:"R$ 26,90/kg"},{n:"Peito Bovino",p:"R$ 22,90/kg"}]},
   {nome:"Costela & Churrasco",img:"images/costela-p.a.jpeg",
-   c:[{n:"Costela P.A.",p:"Consulte"},{n:"Costela Ripa",p:"Consulte"},{n:"Fraldinha",p:"Consulte"},{n:"Chambari",p:"Consulte"}]},
+   c:[{n:"Costela P.A.",p:"R$ 38,90/kg"},{n:"Costela Ripa",p:"R$ 34,90/kg"},{n:"Fraldinha",p:"R$ 54,90/kg"},{n:"Chambari",p:"R$ 24,90/kg"}]},
   {nome:"Carnes Suínas",img:"images/lombo-suino.jpeg",
-   c:[{n:"Lombo Suíno",p:"Consulte"},{n:"Costelinha Suína",p:"Consulte"},{n:"Pernil com Osso",p:"Consulte"},{n:"Pernil Sem Osso",p:"Consulte"},{n:"Panceta Suína",p:"Consulte"},{n:"Barriga Suína",p:"Consulte"},{n:"Toucinho Suíno",p:"Consulte"}]}
+   c:[{n:"Lombo Suíno",p:"R$ 24,90/kg"},{n:"Costelinha Suína",p:"R$ 34,90/kg"},{n:"Pernil com Osso",p:"R$ 19,90/kg"},{n:"Pernil Sem Osso",p:"R$ 24,90/kg"},{n:"Panceta Suína",p:"R$ 28,90/kg"},{n:"Barriga Suína",p:"R$ 22,90/kg"},{n:"Toucinho Suíno",p:"R$ 18,90/kg"}]}
 ];
 
 var idx=0, INTERVAL=3000, progStart=Date.now();
